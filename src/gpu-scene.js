@@ -183,6 +183,10 @@ export function createGpuScene({ panel, canvas, onStage }) {
     return 1 - easeInOut((t - INTRO_HOLD) / (INTRO_DURATION - INTRO_HOLD));
   }
 
+  function introFinished(elapsed) {
+    return introTime(elapsed) >= INTRO_DURATION;
+  }
+
   function applyFrame(elapsed) {
     const blend = introBlend(elapsed);
     const settled = Math.max(0, introTime(elapsed) - INTRO_DURATION);
@@ -199,8 +203,10 @@ export function createGpuScene({ panel, canvas, onStage }) {
       }
     }
 
-    const restX = -0.17 + pointerCurrent.x;
-    const restY = 0.02 + pointerCurrent.y + Math.sin(elapsed * 0.13) * 0.012;
+    const pointerX = introFinished(elapsed) ? pointerCurrent.x : 0;
+    const pointerY = introFinished(elapsed) ? pointerCurrent.y : 0;
+    const restX = -0.17 + pointerX;
+    const restY = 0.02 + pointerY + Math.sin(elapsed * 0.13) * 0.012;
     packageRoot.rotation.x = restX - blend * INTRO_PITCH;
     packageRoot.rotation.y = restY + blend * INTRO_YAW;
     packageRoot.position.set(0, 0.05 + Math.sin(elapsed * 0.4) * 0.016, 0);
@@ -221,7 +227,12 @@ export function createGpuScene({ panel, canvas, onStage }) {
     }
     const elapsed = clock.getElapsedTime();
     if (introStart === null) introStart = elapsed;
-    pointerCurrent.lerp(pointerTarget, 0.06);
+    if (introFinished(elapsed)) {
+      pointerCurrent.lerp(pointerTarget, 0.06);
+    } else {
+      pointerTarget.set(0, 0);
+      pointerCurrent.set(0, 0);
+    }
     applyFrame(elapsed);
     renderer.render(scene, camera);
     animationHandle = requestAnimationFrame(renderFrame);
@@ -241,6 +252,8 @@ export function createGpuScene({ panel, canvas, onStage }) {
 
   function onPointerMove(event) {
     if (reducedMotion) return;
+    const elapsed = clock.getElapsedTime();
+    if (introStart === null || !introFinished(elapsed)) return;
     const rect = panel.getBoundingClientRect();
     const x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
     const y = ((event.clientY - rect.top) / rect.height) * 2 - 1;
