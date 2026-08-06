@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A month-long experiment on reusing rejected draft suffixes in speculative decoding. The signal survives, but practical reuse policies still fall short." />
+    <meta name="theme-color" content="#0c0d0f" />
+    <meta property="og:title" content="Rejoin Speculative Decoding - Caden Lewis" />
+    <meta property="og:description" content="Rejected draft suffixes share long runs with the target continuation at 30–56× the chance rate, but the surviving content is usually shifted." />
+    <meta property="og:type" content="article" />
+    <link rel="icon" href="/favicon.svg" />
+    <title>Rejoin Speculative Decoding - Caden Lewis</title>
+    <style>
+      html { background: #0c0d0f; color-scheme: dark; }
+      html[data-theme="light"] { background: #f3f4f2; color-scheme: light; }
+      body { margin: 0; background: inherit; }
+    </style>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script>
+      (() => {
+        const DARK = '#0c0d0f';
+        const LIGHT = '#f3f4f2';
+        try {
+          const stored = localStorage.getItem('theme');
+          const theme = stored === 'light' || stored === 'dark'
+            ? stored
+            : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+          const bg = theme === 'light' ? LIGHT : DARK;
+          const root = document.documentElement;
+          root.setAttribute('data-theme', theme);
+          root.style.colorScheme = theme;
+          root.style.backgroundColor = bg;
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', bg);
+        } catch {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          document.documentElement.style.backgroundColor = DARK;
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <a class="site-brand" href="/">Caden Lewis</a>
+
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a href="/#experience">Experience</a>
+        <a href="/#projects">Projects</a>
+        <a href="/#github">GitHub</a>
+        <a href="/#blog">Blog</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="theme-toggle" type="button" aria-label="Toggle color theme" data-theme-toggle>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 14.5A8.5 8.5 0 1 1 9.5 3a7 7 0 0 0 11.5 11.5z" />
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main" class="article-page section-shell">
+      <article class="article">
+        <header class="article-header">
+          <p class="eyebrow"><a href="/#blog">Blog</a> · ML inference</p>
+          <h1>I spent a month on a speculative decoding idea. It doesn't work, and the reason is interesting.</h1>
+          <p class="article-byline">
+            <span>By Caden Lewis</span>
+            <a
+              class="article-byline-link"
+              href="https://www.linkedin.com/in/caden-lewis/"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Caden Lewis on LinkedIn"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45ZM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.23 0Z" />
+              </svg>
+            </a>
+          </p>
+          <hr class="article-rule" />
+          <div class="article-tldr">
+            <p class="article-tldr-label">TL;DR</p>
+            <p>I tried reusing the part of a draft that comes after a rejected token. It sometimes lines up with the target's continuation, but usually a few tokens late. That makes it impractical: the methods that recover the overlap need target tokens you only get after the target has already generated them. In these tests, simply drafting again was cheaper.</p>
+          </div>
+        </header>
+
+        <div class="article-body">
+<p>Speculative decoding is the standard trick for making LLM inference faster: a
+small "draft" model guesses several tokens ahead, and a big "target" model
+checks them all in a single forward pass. Every guess that matches what the
+target would have said can be accepted without another sequential target-model
+step.</p>
+<p>Say the prompt so far is <strong>"Why did the chicken"</strong> and the small model guesses
+eight tokens ahead:</p>
+<blockquote>
+<p>cross · the · <strong>farm</strong> · ? · it · wanted · to · go</p>
+</blockquote>
+<p>The big model checks all eight at once. It agrees with <code>cross</code> and <code>the</code>, but
+where the draft said <strong>farm</strong> it wanted <strong>road</strong>. So it commits <code>cross the
+road</code>. That is two accepted draft tokens plus the correction. Then it
+<strong>throws away everything after the mistake.</strong> That was the part that bothered me. <code>? it wanted to go</code>
+is discarded without ever being looked at.</p>
+<p>I called the idea Rejoin Speculative Decoding. How it works is that it patches in <code>road</code>, hold
+<code>? it wanted to go</code> in escrow, and check whether it still fits.</p>
+<p><img alt="Three panels showing normal speculative decoding discarding the tail, Rejoin holding it in escrow and reattaching after the correction, and the target's real continuation inserting the word &quot;well&quot; first so the escrow's words land one slot too early." src="/blog/rejoin-speculative-decoding/images/escrow-shift.svg" /></p>
+<h2>What Rejoin has to beat</h2>
+<p>Reusing the discarded tail is only useful if it beats asking the draft model
+to make a new proposal from the corrected prefix. <strong>Repairing the escrow costs a
+target forward pass, and asking the draft to guess again also leads to a target
+verification pass.</strong> The expensive part of the work is the same in both cases.</p>
+<p>So Rejoin only wins if the escrow is a better proposal than a fresh draft, or
+if the saved draft work makes up the difference. I couldn't find a measurement
+that made that comparison directly, so that became the experiment.</p>
+<h2>Whats makes this possible at all</h2>
+<p>Before getting to the measurements, there's one implementation detail worth explaining.
+It's easy to get wrong.</p>
+<p>Transformers don't re-read the whole sentence for every new token. They keep a
+<strong>KV cache</strong>, which stores key and value representations for tokens already
+processed. Speculative decoding verifies eight tokens in one pass, so it
+writes eight cache entries at once.</p>
+<p>But the cache entry for <code>farm</code> is invalid because <code>farm</code> was
+rejected. Every later entry was computed from a prefix containing <code>farm</code>, so
+those entries are invalid too. All six have to be removed.</p>
+<p><img alt="Three steps: after verification, the cache holds two valid entries and six invalid ones: one for the rejected token and five computed from a prefix containing it. The cache is cropped back to just before the rejection, and the correction receives its entry in the next forward pass." src="/blog/rejoin-speculative-decoding/images/kv-cache-repair.svg" /></p>
+<p>The fix is one line: crop the cache back to just before the rejection. The
+accepted entries survive untouched because the model saw exactly those words
+in that order. There is nothing to redo. The correction has no entry yet, so
+it becomes the first token of the next forward pass and picks one up there.</p>
+<p>I'm dwelling on this because the failure mode is nasty: keep one stale entry
+and the model silently attends to state derived from a token the target
+rejected. The output stays fluent and nothing crashes but you just get quietly wrong
+numbers. I wrote mock-model tests that assert the committed output is byte-identical to plain greedy
+decoding specifically so this couldn't hide.</p>
+<h2>First run: a dead end</h2>
+<p>With that in place, I ran Qwen3-4B (target) + Qwen3-0.6B (draft) on HumanEval,
+greedy throughout, so the committed output is bit-identical to plain target
+decoding no matter what the instrumentation does.</p>
+<p>The first result was <code>delta = survival − fresh_draft_acceptance =
+−8.05</code>, averaged over 60 rejection events. There were zero wins. The escrow did worse than redrafting <em>every single time</em>.</p>
+<h2>Three bugs, in the order I found them</h2>
+<p><strong>Bug 1: the format artifact.</strong> 27% of all rejection events were the exact
+same thing: the instruct-tuned draft opened a Python code fence and retyped
+the function's docstring, while the target skipped straight to the function
+body. That isn't the draft failing to predict the target's <em>reasoning</em>. It's
+a stylistic disagreement about whether to use a fence at all, and it landed
+in the bucket with the longest possible escrow and zero survival every time.
+Fix: commit the fence and the docstring as a prefix before either model
+generates, so the disagreement can't happen.</p>
+<p><strong>Bug 2: I was only asking the strictest possible question.</strong> The escrow's
+first token comes <em>immediately after</em> the token that was rejected. It is the
+single most contaminated position in the escrow. Asking
+"does it match starting exactly there" can't tell you "the plan died" apart
+from "the plan is fine, it just needs three tokens to resync." So I added a
+second measurement: let the escrow reattach after a short bridge of the
+target's own tokens, and separately, find the longest run the escrow shares
+with the target's actual continuation <em>anywhere</em>, with slack on both sides.</p>
+<p><strong>Bug 3: the branch-pass measurement was pure waste.</strong> Every committed token
+is the target's greedy choice by construction. That means the committed text
+<em>after</em> a rejection event <strong>is already</strong> the target's greedy continuation
+from the corrected prefix. I didn't need to spend an extra forward pass
+re-deriving it. I was paying for information I already had. Once I saw that,
+survival and alignment both became free, retroactively, from data already
+being logged. It's also what unlocked the fix for bug 2: with the full
+continuation on hand, I could search offsets instead of only checking one.</p>
+<h2>What the fixed measurement actually shows</h2>
+<p>Across ~10,700 rejection events (HumanEval, GSM8K with full reasoning chains,
+and a long-block sweep), I paired each escrow with the <em>wrong</em> continuation
+as a chance control:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>escrow vs. correct continuation</th>
+<th>escrow vs. wrong continuation (chance)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>share a 4+ token run</td>
+<td>44–62%</td>
+<td>0.8–2.4%</td>
+</tr>
+<tr>
+<td>share an 8+ token run</td>
+<td>15–31%</td>
+<td>0–0.3%</td>
+</tr>
+</tbody>
+</table>
+<p>That's a 30–56× ratio. <strong>The escrow's content really does survive.</strong> I was
+wrong to think rejected suffixes were just garbage or semantic dead ends. At
+this point, I expected the idea to start working.</p>
+<h2>Why it still loses</h2>
+<p>It survives, but <em>shifted</em>. Go back to the chicken. The escrow held <code>? it wanted to
+go</code>. What the target actually wrote was:</p>
+<blockquote>
+<p>? · <strong>well</strong> · it · wanted · to · go</p>
+</blockquote>
+<p><code>it wanted to go</code> was right all along. The target just said <strong>well</strong> first. A
+head-on comparison scores that escrow <strong>1</strong>, not 5. It matches the <code>?</code>, hits
+<code>it</code> against <code>well</code>, and stops.</p>
+<p>That one-word slip drives the result. The ways of catching it are less useful
+than they first appear:</p>
+<p><img alt="Four alignment rules for testing whether the escrow survived. Comparing head-on salvages one token. Dropping the escrow's first token salvages none because the escrow moves but the target does not. Skipping one target token salvages none because the target moves but the escrow does not. Doing both at once salvages four tokens, but it requires knowing the target's output in advance." src="/blog/rejoin-speculative-decoding/images/the-four-rungs.svg" /></p>
+<p>Dropping the escrow's stale first token doesn't help on its own. Now <code>it</code>
+lands against <code>well</code> instead. Skipping the target's extra token doesn't help on
+its own either. Now <code>?</code> lands against <code>it</code>. You have to do <strong>both at once</strong>.
+In the real data, 78% of surviving runs needed exactly that. But knowing to skip
+<code>well</code> means already knowing the target was going to say <code>well</code>, which is the
+thing you were trying not to compute.</p>
+<p>That leaves four approaches. The key question is whether each one can run during
+live decoding, when the next target tokens do not exist yet:</p>
+<table>
+<thead>
+<tr>
+<th>approach</th>
+<th>extra information needed</th>
+<th>tokens recovered per rejection</th>
+<th>usable in live decoding?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>reattach at position 0 (original idea)</td>
+<td>nothing extra</td>
+<td>0.06–0.07 tokens</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>batched candidate tree, trim the front</td>
+<td>nothing extra</td>
+<td>0.12–0.22 tokens</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>let the target bridge a few tokens first</td>
+<td>the target's future output</td>
+<td>0.34–0.52 tokens</td>
+<td>no</td>
+</tr>
+<tr>
+<td>best alignment, slack on both sides</td>
+<td>the target's future output</td>
+<td>1.55–3.03 tokens</td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+<p>The last two methods are useful measurements, but not live policies. They compare
+the escrow with target tokens that are only known after the target has generated
+them. They can tell us what survived, but they cannot save that computation at
+the moment a decision has to be made.</p>
+<p>Break-even sits around 0.72–0.81 tokens, even under an optimistic batched
+verification cost. Only the two methods that use future target output clear it.
+<strong>The stronger live method falls short by about 3–7×, while direct
+reattachment falls short by about 10–14×.</strong></p>
+<p>I also checked whether being selective would save it: run the escrow only when
+some cheap, observable signal at rejection time (how wrong the draft was, how
+long the escrow is, how confident the target is) says it's likely to survive.
+It won't. Running the policy less often scales both the total cost and
+the total benefit by coverage; a useful gate has to select events whose
+conditional gain clears the same per-event bar. I tested twenty such signals.
+None cleared the bar. Even an oracle gate, one that magically knows in advance
+which events will win, caps out at +1.3% to +2.5% overall because only about 5–7%
+of rejections have any winnable margin to select for in the first place.</p>
+<p>I also checked the two conditions my own theory predicted should be the
+strongest case: long chain-of-thought reasoning (more structural repetition,
+so the plan should resync more easily) and longer speculative blocks (more
+room for the plan to resume within). Neither helped. Reasoning chains gave
+the same numbers as short Python functions. Longer blocks produced a longer
+<em>absolute</em> surviving run, but only because the escrow itself got longer.
+Survival as a <em>fraction</em> of the escrow actually dropped, from 39% down to 31%.</p>
+<h2>Why direct reattachment is structurally disadvantaged</h2>
+<p>There's a structural reason underneath all of this. Once I understood it, I
+stopped looking for a smarter attachment policy. The escrow was generated
+under <code>P(continuation | prefix + the token the target just rejected)</code>. A fresh
+draft is generated under <code>P(continuation | prefix + the token the target
+actually chose)</code>. Same draft model, but the fresh proposal is conditioned on
+the corrected prefix, while the escrow was conditioned on a prefix the target
+rejected. Without additional signal, there is no reason to expect the
+worse-conditioned proposal to beat the fresh one on average. This isn't just a
+policy bug. It's baked into the setup.</p>
+<h2>What I'd keep, and what I wouldn't try again</h2>
+<p>I wouldn't try to make direct suffix reattachment work. The arithmetic, not
+just the current numbers, says no. But the survival-above-chance result is
+real, and it's a small instance of a known phenomenon (recently generated
+n-grams tend to recur), which is a more interesting takeaway than the flat
+null I started with. If I revisited this space, I'd look at what sets the
+break-even bar. A weaker draft or a much larger target lowers the required
+gain, and I don't yet know whether the escrow degrades faster or slower than
+that bar does.</p>
+<h2>Caveats</h2>
+<p>One model pair (Qwen3-4B / 0.6B), greedy decoding only, two block lengths.
+~10,700 events sounds like a lot, but they're drawn from under 300 prompts, so
+they're correlated and the true uncertainty is wider than the raw count
+suggests. The strongest live policy still misses break-even by about
+3–7×, so I don't think a wider interval changes the conclusion. But I'm not
+claiming this generalizes past what I tested.</p>
+        </div>
+
+        <footer class="article-footer">
+          <p>Code, traces, and the full analysis are on GitHub.</p>
+          <div class="article-links">
+            <a class="button button-primary" href="https://github.com/cadelew/Rejoin-Speculative-Decoding" target="_blank" rel="noreferrer">Code and traces</a>
+            <a class="button button-secondary" href="/#blog">Back to blog</a>
+          </div>
+        </footer>
+      </article>
+    </main>
+
+    <footer class="site-footer section-shell">
+      <span>© <span id="year"></span> Caden Lewis</span>
+      <span>Three.js + Vite · deployed with GitHub Pages</span>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
