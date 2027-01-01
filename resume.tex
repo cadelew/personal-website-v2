@@ -1,0 +1,238 @@
+%-------------------------
+% Resume in Latex
+% Author : Jake Gutierrez
+% Based off of: https://github.com/sb2nov/resume
+% License : MIT
+%------------------------
+
+\documentclass[letterpaper,10pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\input{glyphtounicode}
+
+
+%----------FONT OPTIONS----------
+% sans-serif
+% \usepackage[sfdefault]{FiraSans}
+% \usepackage[sfdefault]{roboto}
+% \usepackage[sfdefault]{noto-sans}
+% \usepackage[default]{sourcesanspro}
+
+% serif
+% \usepackage{CormorantGaramond}
+% \usepackage{charter}
+
+
+\pagestyle{fancy}
+\fancyhf{} % clear all header and footer fields
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Adjust margins
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1.0in}
+
+\urlstyle{same}
+
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Sections formatting
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+% Ensure that generate pdf is machine readable/ATS parsable
+\pdfgentounicode=1
+
+%-------------------------
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubSubheading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \textit{\small#1} & \textit{\small #2} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubItem}[1]{\resumeItem{#1}\vspace{-4pt}}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+%-------------------------------------------
+%%%%%%  RESUME STARTS HERE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{document}
+
+%----------HEADING----------
+\begin{center}
+    \textbf{\Huge \scshape Caden Lewis} \\ \vspace{1pt}
+    \small
+    951-473-4506 $|$
+    \href{mailto:clewi2715@gmail.com}
+    {\underline{\strut clewi2715@gmail.com}} $|$
+    \href{https://www.linkedin.com/in/caden-lewis/}{\underline{\strut linkedin.com/in/caden-lewis}} $|$
+    \href{https://github.com/cadelew}
+    {\underline{\strut github.com/cadelew}} $|$
+    \href{https://cadenlewis.com}
+    {\underline{\strut cadenlewis.com}}
+\end{center}
+
+
+%-----------EDUCATION-----------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {University of California, Berkeley}{Fall 2024 -- Winter 2027}
+      {Bachelor of Science in Electrical Engineering and Computer Science}{}
+       \resumeItem{{\textbf{Relevant Coursework}: Data Structures \& Algorithms, Introduction to Artificial Intelligence, Designing Information Devices \& Systems, Computer Architecture, Discrete Mathematics \& Probability Theory, Principles of Business
+}}
+\vspace{-3pt}
+       \resumeItem{{\textbf{Activities}: Mobile Developers of Berkeley, Code for Good, Computer Science Undergraduate Association, Pilipinx Association of Scientists Architects and Engineers, Phi Kappa Sigma, Competitive Volleyball, Intramural Basketball}}
+  \resumeSubHeadingListEnd
+  
+
+
+%-----------EXPERIENCE-----------
+\section{Experience}
+  \resumeSubHeadingListStart
+\resumeSubheading
+    {Technical Project Manager}{November 2026 -- Present}
+    {Confidential Client - Acquis Consulting (Contract)}{Berkeley, CA}
+    \resumeItemListStart
+        \resumeItem{Led a team of 8 developers in building a mobile application, overseeing technical architecture and implementation.}
+        \resumeItem{Engineered backend access controls and RAG pipelines with an emphasis on data privacy and secure AI integration.}
+        \resumeItem{Developed an algorithm to rank products in personalized feeds based on customer activity and aggregate saves.}
+    \resumeItemListEnd
+    
+\resumeSubheading
+    {Software Engineer Intern}{March 2026 -- August 2026}
+    {Equity Decision Systems}{Remote}
+    \resumeItemListStart
+        \resumeItem{Supported natural-language AI campaign report retrieval by building a Snowflake Cortex RAG pipeline over parsed PDFs.}
+        \resumeItem{Improved chart load speed by 4$\times$ with cached responses, batched APIs, Snowflake pooling, and parallel async queries.}
+        \resumeItem{Increased reporting flexibility by building configurable chart controls, custom date windows, and AI export workflows.}
+        \resumeItem{Reduced analytics latency by optimizing Snowflake query patterns across multi-client fundraising datasets.}
+    \resumeItemListEnd
+
+\resumeSubheading
+    {Software Developer}{January 2026 -- May 2026}
+    {Baro Behavior (Contract)}{Berkeley, CA}
+    \resumeItemListStart
+        \resumeItem{Prevented duplicate student point deductions with idempotent PostgreSQL RPCs, row locks, and status guards.}
+        \resumeItem{Secured student data by implementing Supabase RLS policies and authenticated route guards across the rewards pipeline.}
+        \resumeItem{Improved write reliability by blocking duplicate submissions and surfacing failed Supabase updates across onboarding.}
+        \resumeItem{Reduced duplicated UI logic across 17+ modules by extracting shared hooks, components, and domain libraries.}
+    \resumeItemListEnd
+
+\resumeSubheading
+    {Software Developer}{January 2025 -- December 2025}
+    {San Jose Museum of Art (Contract)}{San Jose, CA}
+    \resumeItemListStart
+        \resumeItem{Improved metadata quality and searchability for 2 TB of museum photos by building an automated AI tagging system.}
+        \resumeItem{Improved labeling quality by using Azure AI Vision with zero-shot prompting to auto-tag SharePoint images.}
+        \resumeItem{Improved tagging precision and efficiency by filtering photos before inference through pre-processing pipelines.}
+        \resumeItem{Centralized social media accounts by developing a React dashboard to track online presence and engagement metrics.}
+    \resumeItemListEnd
+
+\resumeSubheading
+    {Software Developer}{January 2025 -- July 2025}
+    {1951 Coffee Company (Contract)}{Berkeley, CA}
+    \resumeItemListStart
+        \resumeItem{Decreased manual inventory tracking time by 60\% and ingredient costs by leading a 4-person backend team through Agile sprints to develop a coffee shop logistics platform with automated restock alerts and dynamic lowest-price web scraping.}
+        \resumeItem{Improved data accuracy and scalability by designing a MongoDB schema and Flask RESTful APIs for CRUD operations.}
+        \resumeItem{Enabled real-time sales and inventory insights by developing a dashboard that visualized historical order trends.}
+    \resumeItemListEnd
+
+  \resumeSubHeadingListEnd
+
+
+%-----------PROJECTS-----------
+\section{Projects}
+    \resumeSubHeadingListStart
+    
+\resumeProjectHeading
+    {\textbf{LawOS} $|$ \emph{Rust, C++, Python, llama.cpp, Metal, MLX, PyTorch, Hugging Face, SQLite}}{July 2026 -- Present}
+    \resumeItemListStart
+        \resumeItem{Built a local legal AI system with a Rust control plane, SQLite job queue, and isolated Metal-accelerated llama.cpp workers.}
+        \resumeItem{Optimized contract prefill with custom clause-aware chunking, BM25, and legal cross-reference expansion.}
+        \resumeItem{Fine-tuned LoRA adapters on verifier-checked legal data using identical training and inference prompts.}
+        \resumeItem{Accelerated local inference with KV-prefix caching, adaptive speculative decoding, and profile-guided Metal GEMV kernels.}
+    \resumeItemListEnd
+    
+\resumeProjectHeading
+    {\textbf{Summis} $|$ \emph{Next.js, TypeScript, Aurora PostgreSQL, pgvector, Supabase, Firecrawl}}{April 2026 -- Present}
+    \resumeItemListStart
+        \resumeItem{Built an AI college admissions platform for personalized strategy reports, roadmaps, and opportunity recommendations.}
+        \resumeItem{Improved grounding with a pgvector retrieval layer matching opportunities and 5{,}000+ applicant outcomes to user profiles.}
+        \resumeItem{Designed an Aurora PostgreSQL Serverless v2 schema for profiles, reports, tasks, entitlements, and admissions outcomes.}
+        \resumeItem{Built a Firecrawl ingestion and evaluation pipeline to scrape opportunities, audit data, and measure retrieval quality.}
+    \resumeItemListEnd
+
+\resumeProjectHeading
+        {\textbf{Tendly} $|$ 1st Place Simular Track, UC Berkeley AI Hackathon $|$ \emph{Deepgram, Claude API, Redis, React, Simulang}}{June 2026}
+        \resumeItemListStart
+          \resumeItem{Built an AI caregiver assistant that lets senior citizens automate everyday tasks with Computer Use Agents.}
+          \resumeItem{Built a voice-to-action workflow using a custom Deepgram voice agent, Claude-based triage, Redis-backed memory/context retrieval, Simulang automated desktop control, and caregiver alerts for human intervention and patient notes.}
+         \resumeItem{Structured long-term memory across routines, preferences, family context, and risk signals, giving caregivers pattern-level insight over time rather than isolated point-in-time alerts.}
+        \resumeItemListEnd
+
+\resumeSubHeadingListEnd
+
+
+%
+%-----------PROGRAMMING SKILLS-----------
+\section{Technical Skills}
+\begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+        \textbf{Languages}{: Python, C++, Rust, C, SQL, TypeScript, JavaScript, Swift, C\#, Scheme, Java} \\
+        \textbf{ML/Systems}{: CUDA, PyTorch, Hugging Face, MLX, llama.cpp, Metal, pgvector, SGLang} \\
+        \textbf{Frameworks}{: React, Next.js, Node.js, React Native, Flask, FastAPI} \\
+        \textbf{Data/Infrastructure}{: PostgreSQL, Snowflake, MongoDB, Amazon Aurora, Supabase, Docker, AWS, GCP, Azure}
+    }}
+\end{itemize}
+
+
+%-------------------------------------------
+\end{document}

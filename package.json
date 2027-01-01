@@ -6,12 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "three": "0.185.1"
+    "preview": "vite preview",
+    "scenes": "node scripts/build-scenes.mjs"
   },
   "devDependencies": {
+    "@fontsource/jetbrains-mono": "^6.0.2",
+    "sharp": "^0.35.6",
     "vite": "8.1.5"
   }
 }

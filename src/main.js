@@ -1,7 +1,9 @@
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
 import './styles.css';
-import { createGpuScene } from './gpu-scene.js';
+import { createAsciiDiffusion } from './ascii-diffusion/index.js';
 import { initGithubStats } from './github-stats.js';
-import { initProjects } from './projects.js';
+import { bindRowMarkers, initProjects } from './projects.js';
 
 const THEME_KEY = 'theme';
 
@@ -19,7 +21,7 @@ function applyTheme(theme) {
   const next = theme === 'light' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', next);
   const meta = document.querySelector('meta[name="theme-color"]');
-  const bg = next === 'light' ? '#f3f4f2' : '#0c0d0f';
+  const bg = next === 'light' ? '#f4f4f2' : '#050505';
   if (meta instanceof HTMLMetaElement) {
     meta.content = bg;
   }
@@ -27,9 +29,10 @@ function applyTheme(theme) {
   document.documentElement.style.backgroundColor = bg;
   document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
     if (!(button instanceof HTMLButtonElement)) return;
+    button.textContent = next === 'light' ? 'dark' : 'light';
     button.setAttribute(
       'aria-label',
-      next === 'light' ? 'Switch to dark mode' : 'Switch to light mode',
+      next === 'light' ? 'switch to dark mode' : 'switch to light mode',
     );
   });
   window.dispatchEvent(new CustomEvent('themechange', { detail: { theme: next } }));
@@ -57,85 +60,35 @@ function initThemeToggle() {
 
 initThemeToggle();
 initProjects();
+bindRowMarkers();
 
 const year = document.querySelector('#year');
 if (year) year.textContent = new Date().getFullYear().toString();
 
-const panel = document.querySelector('#gpu-panel');
-const canvas = document.querySelector('#gpu-canvas');
-const previousGpuCleanup = window.__cadenGpuSceneCleanup;
-if (typeof previousGpuCleanup === 'function') previousGpuCleanup();
+const asciiRoot = document.querySelector('#ascii-banner');
+const asciiCanvas = document.querySelector('#ascii-canvas');
+const previousAsciiCleanup = window.__cadenAsciiCleanup;
+if (typeof previousAsciiCleanup === 'function') previousAsciiCleanup();
 
-let gpuSceneCleanup = null;
-if (panel instanceof HTMLElement && canvas instanceof HTMLCanvasElement) {
-  gpuSceneCleanup = createGpuScene({ panel, canvas });
+let asciiCleanup = null;
+if (asciiRoot instanceof HTMLElement && asciiCanvas instanceof HTMLCanvasElement) {
+  asciiCleanup = createAsciiDiffusion({ root: asciiRoot, canvas: asciiCanvas });
 }
 
-function releaseGpuScene() {
-  const canvas = document.querySelector('#gpu-canvas');
-  const panel = document.querySelector('#gpu-panel');
-  if (canvas instanceof HTMLCanvasElement) {
-    canvas.classList.remove('is-ready');
-  }
-  if (panel instanceof HTMLElement) {
-    panel.classList.remove('is-ready');
-  }
-  gpuSceneCleanup?.();
-  gpuSceneCleanup = null;
-  if (window.__cadenGpuSceneCleanup === releaseGpuScene) {
-    delete window.__cadenGpuSceneCleanup;
+function releaseAscii() {
+  asciiCleanup?.();
+  asciiCleanup = null;
+  if (window.__cadenAsciiCleanup === releaseAscii) {
+    delete window.__cadenAsciiCleanup;
   }
 }
 
-window.__cadenGpuSceneCleanup = releaseGpuScene;
-window.addEventListener('pagehide', releaseGpuScene, { once: true });
-if (import.meta.hot) import.meta.hot.dispose(releaseGpuScene);
-
-const projectFilters = document.querySelector('.project-filters');
-const projectCards = document.querySelectorAll('.project-card');
-
-if (projectFilters instanceof HTMLElement && projectCards.length > 0) {
-  projectFilters.addEventListener('click', (event) => {
-    const button = event.target instanceof Element
-      ? event.target.closest('[data-filter]')
-      : null;
-    if (!(button instanceof HTMLButtonElement)) return;
-
-    const filter = button.dataset.filter ?? 'all';
-
-    projectFilters.querySelectorAll('[data-filter]').forEach((item) => {
-      const active = item === button;
-      item.classList.toggle('is-active', active);
-      item.setAttribute('aria-pressed', active ? 'true' : 'false');
-    });
-
-    projectCards.forEach((card) => {
-      const categories = (card.getAttribute('data-categories') ?? '')
-        .split(/\s+/)
-        .filter(Boolean);
-      const show = filter === 'all' || categories.includes(filter);
-      card.classList.toggle('is-hidden', !show);
-    });
-  });
-}
-
-document.querySelectorAll('.timeline-item .read-more').forEach((button) => {
-  if (!(button instanceof HTMLButtonElement)) return;
-
-  button.addEventListener('click', () => {
-    const item = button.closest('.timeline-item');
-    const details = button.getAttribute('aria-controls')
-      ? document.getElementById(button.getAttribute('aria-controls'))
-      : null;
-    if (!(item instanceof HTMLElement) || !(details instanceof HTMLElement)) return;
-
-    const expanded = button.getAttribute('aria-expanded') === 'true';
-    button.setAttribute('aria-expanded', expanded ? 'false' : 'true');
-    button.textContent = expanded ? 'Read more' : 'Show less';
-    details.hidden = expanded;
-    item.classList.toggle('is-expanded', !expanded);
-  });
+window.__cadenAsciiCleanup = releaseAscii;
+// A persisted page can come back through the back button, so keep its banner alive.
+window.addEventListener('pagehide', (event) => {
+  if (!event.persisted) releaseAscii();
 });
+if (import.meta.hot) import.meta.hot.dispose(releaseAscii);
 
 const githubRoot = document.querySelector('[data-github-stats]');
 if (githubRoot instanceof HTMLElement) {

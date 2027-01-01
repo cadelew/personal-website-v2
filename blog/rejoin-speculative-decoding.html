@@ -4,21 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="A month-long experiment on reusing rejected draft suffixes in speculative decoding. The signal survives, but practical reuse policies still fall short." />
-    <meta name="theme-color" content="#0c0d0f" />
+    <meta name="theme-color" content="#050505" />
     <meta property="og:title" content="Rejoin Speculative Decoding - Caden Lewis" />
     <meta property="og:description" content="Rejected draft suffixes share long runs with the target continuation at 30–56× the chance rate, but the surviving content is usually shifted." />
     <meta property="og:type" content="article" />
     <link rel="icon" href="/favicon.svg" />
     <title>Rejoin Speculative Decoding - Caden Lewis</title>
     <style>
-      html { background: #0c0d0f; color-scheme: dark; }
-      html[data-theme="light"] { background: #f3f4f2; color-scheme: light; }
+      html { background: #050505; color-scheme: dark; }
+      html[data-theme="light"] { background: #f4f4f2; color-scheme: light; }
       body { margin: 0; background: inherit; }
     </style>
     <script>
       (() => {
-        const DARK = '#0c0d0f';
-        const LIGHT = '#f3f4f2';
+        const DARK = '#050505';
+        const LIGHT = '#f4f4f2';
         try {
           const stored = localStorage.getItem('theme');
           const theme = stored === 'light' || stored === 'dark'
@@ -39,36 +39,26 @@
     </script>
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">skip to content</a>
 
     <header class="site-header">
-      <a class="site-brand" href="/">Caden Lewis</a>
-
-      <nav class="desktop-nav" aria-label="Primary navigation">
-        <a href="/#experience">Experience</a>
-        <a href="/#projects">Projects</a>
-        <a href="/#github">GitHub</a>
-        <a href="/#blog">Blog</a>
-        <a href="/#contact">Contact</a>
+      <a class="site-brand" href="/">caden lewis</a>
+      <nav class="site-nav" aria-label="primary navigation">
+        <a href="/">home</a>
+        <a href="/#experience">work</a>
+        <a href="/#projects">projects</a>
+        <a href="/#blog">writing</a>
+        <a href="https://sassy-quart-745.notion.site/Caden-Lewis-s-Resume-351cc6f1ebc680e4bc11c6f74ab89666" target="_blank" rel="noreferrer">cv</a>
+        <a href="https://github.com/cadelew" target="_blank" rel="noreferrer">github</a>
+        <a href="https://x.com/Cadelew27" target="_blank" rel="noreferrer">x</a>
+        <button class="theme-toggle" type="button" data-theme-toggle>light</button>
       </nav>
-
-      <div class="header-actions">
-        <button class="theme-toggle" type="button" aria-label="Toggle color theme" data-theme-toggle>
-          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 14.5A8.5 8.5 0 1 1 9.5 3a7 7 0 0 0 11.5 11.5z" />
-          </svg>
-          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-          </svg>
-        </button>
-      </div>
     </header>
 
     <main id="main" class="article-page section-shell">
       <article class="article">
         <header class="article-header">
-          <p class="eyebrow"><a href="/#blog">Blog</a> · ML inference</p>
+          <p class="eyebrow"><a href="/#blog">writing</a> · ml inference</p>
           <h1>I spent a month on a speculative decoding idea. It doesn't work, and the reason is interesting.</h1>
           <p class="article-byline">
             <span>By Caden Lewis</span>
@@ -86,7 +76,7 @@
           </p>
           <hr class="article-rule" />
           <div class="article-tldr">
-            <p class="article-tldr-label">TL;DR</p>
+            <p class="article-tldr-label">tl;dr</p>
             <p>I tried reusing the part of a draft that comes after a rejected token. It sometimes lines up with the target's continuation, but usually a few tokens late. That makes it impractical: the methods that recover the overlap need target tokens you only get after the target has already generated them. In these tests, simply drafting again was cheaper.</p>
           </div>
         </header>
@@ -306,18 +296,18 @@ claiming this generalizes past what I tested.</p>
         </div>
 
         <footer class="article-footer">
-          <p>Code, traces, and the full analysis are on GitHub.</p>
+          <p>code, traces, and the full analysis are on github.</p>
           <div class="article-links">
-            <a class="button button-primary" href="https://github.com/cadelew/Rejoin-Speculative-Decoding" target="_blank" rel="noreferrer">Code and traces</a>
-            <a class="button button-secondary" href="/#blog">Back to blog</a>
+            <a class="button button-primary" href="https://github.com/cadelew/Rejoin-Speculative-Decoding" target="_blank" rel="noreferrer">code and traces</a>
+            <a class="button button-secondary" href="/#blog">back to writing</a>
           </div>
         </footer>
       </article>
     </main>
 
     <footer class="site-footer section-shell">
-      <span>© <span id="year"></span> Caden Lewis</span>
-      <span>Three.js + Vite · deployed with GitHub Pages</span>
+      <span>© <span id="year"></span> caden lewis</span>
+      <span><a href="/scenes/CREDITS.md">photo credits</a> · ascii diffusion · github pages</span>
     </footer>
 
     <script type="module" src="/src/main.js"></script>

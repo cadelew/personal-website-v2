@@ -201,13 +201,13 @@ function applyStats(root, data, elements) {
 function statusMessage(kind) {
   switch (kind) {
     case 'full':
-      return `Live from github.com/${GITHUB_USER}`;
+      return `live from github.com/${GITHUB_USER}`;
     case 'partial-rate-limit':
-      return `Contribution activity loaded. Repo and language stats refresh when GitHub's API rate limit resets.`;
+      return `contribution activity loaded; repo and language stats refresh when github's api rate limit resets.`;
     case 'partial':
-      return `Partial stats from github.com/${GITHUB_USER}`;
+      return `partial stats from github.com/${GITHUB_USER}`;
     default:
-      return 'GitHub stats unavailable right now. Check back later.';
+      return 'github stats unavailable right now. check back later.';
   }
 }
 

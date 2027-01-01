@@ -1,5 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0c0d0f"/>
-  <rect x="7" y="7" width="50" height="50" rx="11" fill="none" stroke="#8ee264" stroke-width="2"/>
-  <text x="32" y="41" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#8ee264">CL</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .bg { fill: #050505; }
+    .letter { fill: #ecece8; font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-size: 22px; font-weight: 500; }
+    @media (prefers-color-scheme: light) {
+      .bg { fill: #f4f4f2; }
+      .letter { fill: #141414; }
+    }
+  </style>
+  <rect class="bg" width="32" height="32"/>
+  <text class="letter" x="16" y="22.5" text-anchor="middle">C</text>
 </svg>
