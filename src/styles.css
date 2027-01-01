@@ -151,14 +151,18 @@ button { font: inherit; color: inherit; }
   margin: 0 auto;
   padding: 2.4rem 0 4rem;
 }
-.intro h1 {
-  margin: 0 0 0.7rem;
-  color: var(--text-strong);
-  font-size: 1.15rem;
-  font-weight: 500;
+.intro-lead {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.55;
 }
-.intro p { margin: 0.15rem 0; color: var(--muted); }
-.intro-links { margin-top: 0.7rem !important; }
+.intro-links {
+  margin: 0.85rem 0 0;
+  color: #fff;
+}
+html[data-theme="light"] .intro-links {
+  color: var(--text-strong);
+}
 
 .block { margin-top: 2.6rem; }
 .block h2 {
